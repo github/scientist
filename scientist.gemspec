@@ -12,9 +12,8 @@ Gem::Specification.new do |gem|
 
   gem.required_ruby_version = '>= 2.3'
 
-  gem.files         = `git ls-files`.split($/)
+  gem.files         = `git ls-files -- lib LICENSE.txt README.md`.split($/)
   gem.executables   = []
-  gem.test_files    = gem.files.grep(/^test/)
   gem.require_paths = ["lib"]
 
   gem.add_development_dependency "minitest", "~> 5.8"
