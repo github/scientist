@@ -11,7 +11,19 @@ module Scientist::Experiment
 
   def self.included(base)
     self.set_default(base) if base.instance_of?(Class)
+    extend_includer(base)
+  end
+
+  def self.extend_includer(base)
     base.extend RaiseOnMismatch
+    base.extend IncludedThroughModule unless base.instance_of?(Class)
+  end
+
+  module IncludedThroughModule
+    def included(base)
+      super
+      Scientist::Experiment.extend_includer(base)
+    end
   end
 
   # Instantiate a new experiment (using the class given to the .set_default method).
