@@ -16,7 +16,7 @@ module Scientist::Experiment
 
   def self.extend_includer(base)
     base.extend RaiseOnMismatch
-    base.extend IncludedThroughModule unless base.instance_of?(Class)
+    base.singleton_class.prepend IncludedThroughModule unless base.instance_of?(Class)
   end
 
   module IncludedThroughModule
