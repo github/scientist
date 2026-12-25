@@ -49,6 +49,55 @@ describe Scientist::Experiment do
     assert_kind_of Scientist::Default, Scientist::Experiment.new("hello")
   end
 
+  it "supports raise_on_mismatches for classes that include it through a module" do
+    mod = Module.new { include Scientist::Experiment }
+    klass = Class.new do
+      include mod
+
+      def enabled?
+        true
+      end
+
+      def publish(result)
+      end
+    end
+
+    ex = klass.new
+    ex.use { "fine" }
+    ex.try { "not fine" }
+
+    assert_equal "fine", ex.run
+
+    klass.raise_on_mismatches = true
+    assert_raises(Scientist::Experiment::MismatchError) { ex.run }
+  end
+
+  it "supports raise_on_mismatches through a module that defines its own included callback" do
+    mod = Module.new do
+      include Scientist::Experiment
+
+      def self.included(base)
+      end
+    end
+    klass = Class.new do
+      include mod
+
+      def enabled?
+        true
+      end
+
+      def publish(result)
+      end
+    end
+
+    ex = klass.new
+    ex.use { "fine" }
+    ex.try { "not fine" }
+
+    klass.raise_on_mismatches = true
+    assert_raises(Scientist::Experiment::MismatchError) { ex.run }
+  end
+
   it "has a default implementation" do
     ex = Scientist::Experiment.new("hello")
     assert_kind_of Scientist::Default, ex
